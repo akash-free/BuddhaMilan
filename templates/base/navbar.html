@@ -1,0 +1,120 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+    <div class="container">
+        <!-- Brand/Logo -->
+        <a class="navbar-brand" href="{% url 'users:home' %}">
+            <i class="fas fa-dharmachakra"></i>
+            <span class="fw-bold">BuddhaMilan</span>
+        </a>
+        
+        <!-- Toggle button for mobile -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Navbar items -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                {% if user.is_authenticated %}
+                    <!-- Dashboard -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'matches:dashboard' %}">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                    </li>
+                    
+                    <!-- Matches -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'matches:matches_list' %}">
+                            <i class="fas fa-heart"></i> Matches
+                        </a>
+                    </li>
+                    
+                    <!-- Connect -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'connect:requests' %}">
+                            <i class="fas fa-handshake"></i> Connect
+                            {% if unread_connect_count %}
+                                <span class="badge bg-danger">{{ unread_connect_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    
+                    <!-- Chat -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'chat:inbox' %}">
+                            <i class="fas fa-comment-dots"></i> Chat
+                            {% if unread_chat_count %}
+                                <span class="badge bg-danger">{{ unread_chat_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    
+                    <!-- Notifications -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'notifications:list' %}">
+                            <i class="fas fa-bell"></i> 
+                            {% if unread_notification_count %}
+                                <span class="badge bg-danger">{{ unread_notification_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            <!-- Right side -->
+            <ul class="navbar-nav ms-auto">
+                {% if user.is_authenticated %}
+                    <!-- Premium Badge -->
+                    {% if user.is_premium_active %}
+                        <li class="nav-item">
+                            <span class="nav-link text-warning">
+                                <i class="fas fa-crown"></i> Premium
+                            </span>
+                        </li>
+                    {% endif %}
+                    
+                    <!-- User dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            {% if user.profile_photo %}
+                                <img src="{{ user.profile_photo.url }}" alt="Profile" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                            {% else %}
+                                <i class="fas fa-user-circle fa-lg"></i>
+                            {% endif %}
+                            {{ user.full_name|default:user.username }}
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{% url 'users:profile' %}">
+                                <i class="fas fa-user"></i> My Profile
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'profiles:view' user.id %}">
+                                <i class="fas fa-id-card"></i> View Profile
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'payments:plans' %}">
+                                <i class="fas fa-crown"></i> Premium Plans
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <!-- Not logged in -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'users:login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-light text-primary px-3" href="{% url 'users:signup' %}">
+                            <i class="fas fa-user-plus"></i> Sign Up
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

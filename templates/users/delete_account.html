@@ -1,0 +1,54 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Delete Account - BuddhaMilan{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-danger text-white text-center pt-4">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem;"></i>
+                    <h4 class="mt-2 fw-bold">Delete Account</h4>
+                    <p class="mb-0 text-white-50">This action cannot be undone</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Warning:</strong> Deleting your account will permanently remove all your data including profile, matches, messages, and connections.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="confirm_password" class="form-label">
+                                Enter your password to confirm
+                            </label>
+                            <input type="password" name="confirm_password" id="confirm_password" 
+                                   class="form-control" required>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="confirm_delete" required>
+                            <label class="form-check-label" for="confirm_delete">
+                                I understand that this action is permanent and irreversible
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger" id="deleteBtn">
+                                <i class="fas fa-trash"></i> Permanently Delete Account
+                            </button>
+                            <a href="{% url 'users:profile' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}x

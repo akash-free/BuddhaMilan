@@ -1,0 +1,234 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}{{ profile_user.full_name }} - Profile - BuddhaMilan{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Left Column - Profile Photo & Basic Info -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center">
+                    <!-- Profile Photo -->
+                    <div class="position-relative d-inline-block">
+                        {% if profile_user.profile_photo %}
+                            <img src="{{ profile_user.profile_photo.url }}" alt="{{ profile_user.full_name }}" 
+                                 class="rounded-circle img-fluid" style="width: 200px; height: 200px; object-fit: cover; border: 4px solid var(--secondary-color);">
+                        {% else %}
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" 
+                                 style="width: 200px; height: 200px; border: 4px solid var(--secondary-color);">
+                                <i class="fas fa-user fa-5x text-secondary"></i>
+                            </div>
+                        {% endif %}
+                        
+                        {% if profile_user.is_premium_active %}
+                            <span class="position-absolute top-0 end-0">
+                                <i class="fas fa-crown text-warning fa-2x" data-bs-toggle="tooltip" title="Premium Member"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mt-3">{{ profile_user.full_name }}</h4>
+                    
+                    {% if profile_user.age %}
+                        <p class="text-muted">
+                            <i class="fas fa-calendar-alt"></i> {{ profile_user.age }} years
+                        </p>
+                    {% endif %}
+                    
+                    <!-- Match Percentage -->
+                    <div class="mb-3">
+                        <span class="match-percentage">
+                            <i class="fas fa-heart"></i> {{ match_percentage }}% Match
+                        </span>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary connect-btn" data-profile-id="{{ profile_user.id }}" data-action="send">
+                            <i class="fas fa-handshake"></i> Send Connect Request
+                        </button>
+                        <button class="btn btn-outline-primary shortlist-btn" data-profile-id="{{ profile_user.id }}">
+                            <i class="fas fa-star"></i> Add to Shortlist
+                        </button>
+                        
+                        {% if profile_user.is_premium_active %}
+                            <button class="btn btn-warning" disabled>
+                                <i class="fas fa-crown"></i> Premium Member
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column - Profile Details -->
+        <div class="col-lg-8">
+            <!-- About -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> About {{ profile_user.full_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ profile_user.about_me|default:"No description provided." }}</p>
+                    
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-6">
+                            <small class="text-muted">Religion</small>
+                            <div><strong>{{ profile_user.get_religion_display|default:"Buddhist" }}</strong></div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Gotra</small>
+                            <div><strong>{{ profile_user.get_gotra_display|default:"Not specified" }}</strong></div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Marital Status</small>
+                            <div><strong>{{ profile_user.get_marital_status_display|default:"Not specified" }}</strong></div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Member Since</small>
+                            <div><strong>{{ profile_user.created_at|date:"M Y" }}</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Professional Details -->
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-briefcase"></i> Professional Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <small class="text-muted">Education</small>
+                            <div><strong>{{ profile_user.education|default:"Not specified" }}</strong></div>
+                        </div>
+                        <div class="col-md-6">
+                            <small class="text-muted">Occupation</small>
+                            <div><strong>{{ profile_user.occupation|default:"Not specified" }}</strong></div>
+                        </div>
+                        
+                        {% if can_view_full or profile_user.show_income %}
+                        <div class="col-md-6">
+                            <small class="text-muted">Annual Income</small>
+                            <div><strong>₹ {{ profile_user.income|default:"Not specified" }}</strong></div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-md-6">
+                            <small class="text-muted">Location</small>
+                            <div>
+                                <strong>
+                                    {% if profile_user.city %}{{ profile_user.city }}{% endif %}
+                                    {% if profile_user.state %}, {{ profile_user.state }}{% endif %}
+                                    {% if profile_user.country %}, {{ profile_user.country }}{% endif %}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Interests -->
+            {% if profile_user.interests %}
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-heart"></i> Interests & Hobbies</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ profile_user.interests }}</p>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Contact Info (Premium/Visible only) -->
+            {% if can_view_full %}
+            <div class="card shadow-sm border-0 mt-3">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-phone"></i> Contact Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2">
+                        {% if profile_user.show_email %}
+                        <div class="col-md-6">
+                            <small class="text-muted">Email</small>
+                            <div><strong>{{ profile_user.email }}</strong></div>
+                        </div>
+                        {% endif %}
+                        {% if profile_user.show_phone %}
+                        <div class="col-md-6">
+                            <small class="text-muted">Phone</small>
+                            <div><strong>{{ profile_user.phone_number }}</strong></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% elif not can_view_full and not profile_user.is_premium_active %}
+            <div class="card shadow-sm border-0 mt-3 border-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-lock fa-2x text-warning mb-2"></i>
+                    <h6>Premium Profile</h6>
+                    <p class="text-muted small">Upgrade to premium to view full contact details</p>
+                    <a href="{% url 'payments:plans' %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-crown"></i> Upgrade Now
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Connect request
+    $('.connect-btn').on('click', function() {
+        const btn = $(this);
+        const profileId = btn.data('profile-id');
+        
+        $.ajax({
+            url: '/connect/send/' + profileId + '/',
+            method: 'POST',
+            data: {
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.status === 'success') {
+                    btn.text('✓ Request Sent');
+                    btn.prop('disabled', true);
+                    btn.removeClass('btn-primary').addClass('btn-success');
+                }
+            },
+            error: function() {
+                alert('Something went wrong. Please try again.');
+            }
+        });
+    });
+    
+    // Shortlist
+    $('.shortlist-btn').on('click', function() {
+        const btn = $(this);
+        const profileId = btn.data('profile-id');
+        
+        $.ajax({
+            url: '/profiles/shortlist/add/' + profileId + '/',
+            method: 'POST',
+            data: {
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                btn.text('✓ Shortlisted');
+                btn.prop('disabled', true);
+                btn.removeClass('btn-outline-primary').addClass('btn-success');
+            },
+            error: function() {
+                alert('Something went wrong. Please try again.');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

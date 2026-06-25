@@ -1,0 +1,111 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}My Profile - BuddhaMilan{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Left Sidebar - Profile Photo -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <div class="position-relative d-inline-block">
+                        {% if user.profile_photo %}
+                            <img src="{{ user.profile_photo.url }}" alt="Profile Photo" 
+                                 class="rounded-circle img-fluid" style="width: 200px; height: 200px; object-fit: cover;">
+                        {% else %}
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto" 
+                                 style="width: 200px; height: 200px;">
+                                <i class="fas fa-user fa-5x text-secondary"></i>
+                            </div>
+                        {% endif %}
+                        
+                        {% if user.is_premium_active %}
+                            <span class="position-absolute top-0 end-0">
+                                <i class="fas fa-crown text-warning fa-2x"></i>
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <h4 class="mt-3">{{ user.full_name }}</h4>
+                    <p class="text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ user.city|default:"Location not set" }}
+                    </p>
+                    
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        {% if user.is_premium_active %}
+                            <span class="badge bg-warning text-dark"><i class="fas fa-crown"></i> Premium</span>
+                        {% endif %}
+                        {% if user.is_verified %}
+                            <span class="badge bg-success"><i class="fas fa-check-circle"></i> Verified</span>
+                        {% endif %}
+                        <span class="badge bg-info">{{ user.get_religion_display|default:"Buddhist" }}</span>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row g-2 text-start">
+                        <div class="col-6">
+                            <small class="text-muted">Age</small>
+                            <div class="fw-bold">{{ user.age|default:"N/A" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Gender</small>
+                            <div class="fw-bold">{{ user.get_gender_display|default:"N/A" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Marital Status</small>
+                            <div class="fw-bold">{{ user.get_marital_status_display|default:"N/A" }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Member Since</small>
+                            <div class="fw-bold">{{ user.created_at|date:"M Y" }}</div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <form method="post" enctype="multipart/form-data" action="{% url 'users:upload_photo' %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <input type="file" name="profile_photo" class="form-control form-control-sm" accept="image/*">
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-upload"></i> Update Photo
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side - Profile Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Edit Profile</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form|crispy }}
+                        
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                            <a href="{% url 'users:change_password' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-key"></i> Change Password
+                            </a>
+                            <a href="{% url 'users:delete_account' %}" class="btn btn-outline-danger ms-auto">
+                                <i class="fas fa-trash"></i> Delete Account
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

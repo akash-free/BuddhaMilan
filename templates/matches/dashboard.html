@@ -1,0 +1,106 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - BuddhaMilan{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <!-- Welcome Section -->
+        <div class="col-12 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h2> Welcome back, {{ user.full_name }} !</h2>
+                    <p class="text-muted">Your journey to find your Buddhist soulmate continues</p>
+                    
+                    <div class="row g-3 mt-2">
+                        <div class="col-md-3 col-6">
+                            <div class="bg-light p-3 rounded">
+                                <h6>Matches</h6>
+                                <h3 class="text-primary">24</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="bg-light p-3 rounded">
+                                <h6>Connect Requests</h6>
+                                <h3 class="text-success">5</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="bg-light p-3 rounded">
+                                <h6>Messages</h6>
+                                <h3 class="text-info">12</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <div class="bg-light p-3 rounded">
+                                <h6>Profile Views</h6>
+                                <h3 class="text-warning">8</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Match Recommendations -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-heart text-danger"></i> Your Matches</h5>
+                    <a href="{% url 'matches:matches_list' %}" class="btn btn-sm btn-outline-primary">
+                        View All <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        {% for match in recent_matches %}
+                        <div class="col-md-3 col-6">
+                            <div class="profile-card">
+                                <div class="position-relative">
+                                    {% if match.profile_photo %}
+                                        <img src="{{ match.profile_photo.url }}" alt="{{ match.full_name }}" 
+                                             class="profile-img" style="height: 200px;">
+                                    {% else %}
+                                        <div class="bg-light d-flex align-items-center justify-content-center" 
+                                             style="height: 200px;">
+                                            <i class="fas fa-user fa-3x text-secondary"></i>
+                                        </div>
+                                    {% endif %}
+                                    <span class="premium-badge">
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                </div>
+                                <div class="profile-info">
+                                    <h6 class="profile-name">{{ match.full_name }}</h6>
+                                    <div class="profile-details small">
+                                        <i class="fas fa-map-marker-alt"></i> {{ match.city|default:"N/A" }}
+                                    </div>
+                                    <div class="d-flex gap-1 mt-2">
+                                        <a href="{% url 'profiles:view' match.id %}" class="btn btn-sm btn-primary">
+                                            View
+                                        </a>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-heart"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                            <h5>No matches yet</h5>
+                            <p class="text-muted">Complete your profile to get better match recommendations</p>
+                            <a href="{% url 'profiles:edit' %}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Complete Profile
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

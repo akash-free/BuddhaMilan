@@ -1,0 +1,69 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Match Recommendations - BuddhaMilan{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-transparent">
+                    <h5 class="mb-0"><i class="fas fa-magic"></i> Recommended Matches</h5>
+                    <p class="text-muted small mb-0">Based on your preferences and compatibility</p>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                        <div class="row g-4">
+                            {% for match in recommendations %}
+                            <div class="col-md-3">
+                                <div class="profile-card">
+                                    <div class="position-relative">
+                                        {% if match.profile_photo %}
+                                            <img src="{{ match.profile_photo.url }}" alt="{{ match.full_name }}" 
+                                                 class="profile-img" style="height: 200px;">
+                                        {% else %}
+                                            <div class="bg-light d-flex align-items-center justify-content-center" 
+                                                 style="height: 200px;">
+                                                <i class="fas fa-user fa-3x text-secondary"></i>
+                                            </div>
+                                        {% endif %}
+                                        <span class="premium-badge">
+                                            <i class="fas fa-star"></i> {{ forloop.counter }}
+                                        </span>
+                                    </div>
+                                    <div class="profile-info">
+                                        <h6 class="profile-name">{{ match.full_name }}</h6>
+                                        <div class="profile-details small">
+                                            <i class="fas fa-map-marker-alt"></i> {{ match.city|default:"N/A" }}
+                                        </div>
+                                        <div class="d-flex gap-1 mt-2">
+                                            <a href="{% url 'profiles:view' match.id %}" class="btn btn-sm btn-primary">
+                                                View
+                                            </a>
+                                            <button class="btn btn-sm btn-outline-danger connect-btn" 
+                                                    data-profile-id="{{ match.id }}">
+                                                <i class="fas fa-heart"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-magic fa-3x text-muted mb-3"></i>
+                            <h5>No recommendations yet</h5>
+                            <p class="text-muted">Update your preferences to get better recommendations</p>
+                            <a href="{% url 'profiles:edit' %}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Update Preferences
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
